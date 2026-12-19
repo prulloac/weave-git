@@ -15,9 +15,15 @@ func TestDescribeJSON(t *testing.T) {
 		t.Fatal(err)
 	}
 	var manifest struct {
-		V               string   `json:"v"`
-		Name            string   `json:"name"`
-		SourceProviders []string `json:"source_providers"`
+		V                  string   `json:"v"`
+		Name               string   `json:"name"`
+		SourceProviders    []string `json:"source_providers"`
+		DocumentNamespaces []string `json:"document_namespaces"`
+		ArtifactNamespaces []string `json:"artifact_namespaces"`
+		RelationKinds      []struct {
+			Name    string `json:"name"`
+			Default bool   `json:"default"`
+		} `json:"relation_kinds"`
 	}
 	if err := json.Unmarshal(stdout.Bytes(), &manifest); err != nil {
 		t.Fatal(err)
@@ -25,6 +31,10 @@ func TestDescribeJSON(t *testing.T) {
 	if manifest.V != "weave.extension/v1" || manifest.Name != "git" ||
 		len(manifest.SourceProviders) != 1 || manifest.SourceProviders[0] != "git" {
 		t.Fatalf("unexpected manifest: %+v", manifest)
+	}
+	if len(manifest.DocumentNamespaces) != 4 || len(manifest.ArtifactNamespaces) != 1 ||
+		len(manifest.RelationKinds) != 2 || !manifest.RelationKinds[0].Default {
+		t.Fatalf("descriptor declarations missing: %+v", manifest)
 	}
 }
 

@@ -27,7 +27,10 @@ source metadata for new core versions while retaining legacy response fields for
   "uri": "/home/user/src/weave",
   "ref": "HEAD",
   "cache_dir": "/home/user/.cache/weave",
-  "options": {"worktree": false, "depth": 1, "permissive": false}
+  "options": {
+    "provider_options": {"worktree": false, "depth": 1},
+    "permissive": false
+  }
 }
 ```
 
@@ -47,8 +50,9 @@ and description.
   through `git lfs pull`. Both default to off and use a temporary checkout under the cache.
 - `options.history` returns recent commit metadata; `options.history_limit` defaults to 20 and is
   capped at 100. Host URLs are derived locally, without a hosting API.
-- `options.provider_options` overrides the typed option fields when supplied; the CLI exposes it as
-  `--provider-option key=value`.
+- Provider options arrive in `options.provider_options` (`worktree`, `submodules`, `lfs`, `depth`,
+  `history`, `history_limit`); legacy typed option fields remain accepted for compatibility.
+  `--provider-option key=value` adds provider options from the CLI.
 - The response includes generic `documents`, `relations` and `source_metadata`; legacy
   `repository`, `projects` and `commits` remain populated during the migration release.
 - Snapshot worktrees contain no `.git` directory, including submodule metadata.
@@ -99,7 +103,9 @@ Windows PowerShell:
 irm https://raw.githubusercontent.com/prulloac/weave-git/main/scripts/install.ps1 | iex
 ```
 
-Installers default to a user-writable directory and never require administrator rights.
+Installers default to a user-writable directory and never require administrator rights. A
+bundle-local copy in `<bundle>/.weave/bin/` must be trusted first with
+`weave extensions trust git <bundle>`.
 
 ## Develop
 
